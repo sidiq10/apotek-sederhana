@@ -1,0 +1,6 @@
+- [x] Add create and store to orders routes for users
+- [x] Add show method to ObatController
+- [x] Create resources/views/user/obats/show.blade.php
+- [x] Add create and store methods to OrderController
+- [x] Create resources/views/user/orders/create.blade.php
+- [x] Update resources/views/user/obats/index.blade.php to link "Pesan" to orders.create
