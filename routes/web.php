@@ -7,6 +7,8 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ResepController;
 use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ChatbotController;
+use App\Http\Controllers\CartController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -23,7 +25,16 @@ Route::middleware('auth')->group(function () {
     // Public routes for users
     Route::resource('obats', ObatController::class)->only(['index', 'show']);
     Route::resource('orders', OrderController::class)->only(['index', 'show', 'create', 'store']);
+    Route::get('orders/{order}/payment', [OrderController::class, 'payment'])->name('orders.payment');
+    Route::post('orders/{order}/payment', [OrderController::class, 'processPayment'])->name('orders.processPayment');
     Route::resource('reseps', ResepController::class)->only(['create', 'store']);
+
+    // Chatbot routes
+    Route::get('/chatbot', [ChatbotController::class, 'index'])->name('chatbot.index');
+    Route::post('/chatbot/chat', [ChatbotController::class, 'chat'])->name('chatbot.chat');
+
+    // Cart routes
+    Route::resource('cart', CartController::class)->only(['index', 'store', 'update', 'destroy']);
 
     // Admin routes
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {

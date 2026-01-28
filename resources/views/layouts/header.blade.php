@@ -18,6 +18,9 @@
                 <li class="nav-item">
                     <a class="nav-link text-white" href="{{ route('orders.index') }}">Pesanan Saya</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{{ route('chatbot.index') }}">AI Chatbot</a>
+                </li>
                 @endif
                 @auth
                     @if(Auth::user()->role == 'admin')

@@ -29,7 +29,7 @@ class AdminDashboardController extends Controller
         // Recent activity
         $recentOrders = Order::with('user')->latest()->take(5)->get();
         $recentReseps = Resep::with('user')->latest()->take(5)->get();
-        $recentTransaksis = Transaksi::with('user')->latest()->take(5)->get();
+        $recentTransaksis = Transaksi::with('order.user')->latest()->take(5)->get();
 
         return view('admin.dashboard', compact(
             'totalObats',

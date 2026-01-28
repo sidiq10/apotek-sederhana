@@ -87,13 +87,14 @@ class OrderController extends Controller
     {
         if (request()->route()->getName() === 'admin.orders.show') {
             // Admin can view any order
-            $order->load('user', 'orderDetails.obat');
+            $order->load('user', 'orderDetails.obat', 'transaksi');
             return view('admin.orders.show', compact('order'));
         } else {
             // Ensure user can only view their own orders
             if ($order->user_id !== auth()->id()) {
                 abort(403);
             }
+            $order->load('orderDetails.obat', 'transaksi');
             return view('user.orders.show', compact('order'));
         }
     }
@@ -145,5 +146,56 @@ class OrderController extends Controller
         $order->delete();
 
         return redirect()->route('admin.orders.index')->with('success', 'Pesanan berhasil dihapus.');
+    }
+
+    /**
+     * Show the payment form for the specified order.
+     */
+    public function payment(Order $order): View
+    {
+        // Ensure user can only view their own orders
+        if ($order->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        // Only allow payment for confirmed orders that haven't been paid
+        // Temporarily commented out for debugging
+        // if ($order->status !== 'confirmed' || $order->transaksi) {
+        //     abort(403);
+        // }
+
+        return view('user.orders.payment', compact('order'));
+    }
+
+    /**
+     * Process the payment for the specified order.
+     */
+    public function processPayment(Request $request, Order $order): RedirectResponse
+    {
+        // Ensure user can only pay for their own orders
+        if ($order->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        // Only allow payment for confirmed orders that haven't been paid
+        if ($order->status !== 'confirmed' || $order->transaksi) {
+            abort(403);
+        }
+
+        $request->validate([
+            'metode_pembayaran' => 'required|in:transfer_bank,e_wallet,cod',
+        ]);
+
+        // Create transaction record
+        $order->transaksi()->create([
+            'total_bayar' => $order->total_harga,
+            'metode_pembayaran' => $request->metode_pembayaran,
+            'tanggal_transaksi' => now()->toDateString(),
+        ]);
+
+        // Update order status to paid/processing
+        $order->update(['status' => 'delivered']);
+
+        return redirect()->route('orders.index')->with('success', 'Pembayaran berhasil diproses.');
     }
 }

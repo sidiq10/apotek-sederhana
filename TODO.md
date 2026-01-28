@@ -1,6 +1,9 @@
-- [x] Add create and store to orders routes for users
-- [x] Add show method to ObatController
-- [x] Create resources/views/user/obats/show.blade.php
-- [x] Add create and store methods to OrderController
-- [x] Create resources/views/user/orders/create.blade.php
-- [x] Update resources/views/user/obats/index.blade.php to link "Pesan" to orders.create
+# TODO: Fix Cart Route Error
+
+- [x] Update carts migration to add user_id, obat_id, quantity columns
+- [x] Update Cart model with fillable fields and relationships
+- [x] Create CartController with index and store methods
+- [x] Add cart routes in routes/web.php
+- [x] Run php artisan migrate
+- [x] Test the cart functionality
+- [x] Create cart index view
